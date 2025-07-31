@@ -1,4 +1,4 @@
-package ru.pozdeev.starter.gradle;
+package ru.pozdeev.loggingstarter;
 
 import java.time.LocalDateTime;
 

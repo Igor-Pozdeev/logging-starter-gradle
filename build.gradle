@@ -1,22 +1,21 @@
 plugins {
-	id 'java'
-	id 'org.springframework.boot' version '3.5.3'
-	id 'io.spring.dependency-management' version '1.1.7'
-	id 'maven-publish'
+    id 'java'
+    id 'org.springframework.boot' version '3.5.3'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'maven-publish'
 }
 
 group = 'ru.pozdeev'
 version = '0.0.1-SNAPSHOT'
 
 java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(24)
-	}
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 repositories {
-	mavenLocal()
-	mavenCentral()
+    mavenLocal()
+    mavenCentral()
 }
 
 bootJar.enabled = false
@@ -26,13 +25,13 @@ dependencies {
 }
 
 publishing {
-	publications {
-		mavenJava(MavenPublication) {
-			groupId = rootProject.getGroup()
-			artifactId = rootProject.getName()
-			version = rootProject.getVersion()
-			from components.java
-		}
-	}
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = rootProject.getGroup()
+            artifactId = rootProject.getName()
+            version = rootProject.getVersion()
+            from components.java
+        }
+    }
 }
 

@@ -14,19 +14,14 @@ import org.springframework.web.util.ContentCachingRequestWrapper;
 import org.springframework.web.util.ContentCachingResponseWrapper;
 
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Optional;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class WebLoggingFilter extends HttpFilter {
 
     private static final Logger log = LoggerFactory.getLogger(WebLoggingFilter.class);
-    private static final String MASKED_REQUEST_BODY_ATTRIBUTE = "maskedRequestBody";
-    private static final String MASKED_RESPONSE_BODY_ATTRIBUTE = "maskedResponseBody";
 
     @Override
     protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -49,37 +44,15 @@ public class WebLoggingFilter extends HttpFilter {
         String uri = request.getRequestURI() + formatQueryString(request);
         String headers = inlineRequestHeaders(request);
 
-        String bodyLog = getMaskedOrOriginalBody(request, MASKED_REQUEST_BODY_ATTRIBUTE,
-                () -> new String(request.getContentAsByteArray(), StandardCharsets.UTF_8));
-
-        log.info("Request: {} {} {} {}", method, uri, headers, bodyLog);
+        log.info("Request: {} {} {}", method, uri, headers);
     }
 
     private void logResponse(ContentCachingRequestWrapper request, ContentCachingResponseWrapper response, long startTime) {
         String method = request.getMethod();
         String uri = request.getRequestURI() + formatQueryString(request);
         String headers = inlineResponseHeaders(response);
-        long duration = System.currentTimeMillis() - startTime;
 
-        String bodyLog = getMaskedOrOriginalBody(request, MASKED_RESPONSE_BODY_ATTRIBUTE,
-                () -> getString(response));
-
-        log.info("Response: {} {} {} {} ({}ms)", method, uri, headers, bodyLog, duration);
-    }
-    private static String getString(ContentCachingResponseWrapper response) {
-        try {
-            return new String(response.getContentAsByteArray(), response.getCharacterEncoding());
-        } catch (UnsupportedEncodingException e) {
-            return response.getCharacterEncoding();
-        }
-    }
-
-    private String getMaskedOrOriginalBody(HttpServletRequest request, String attributeName, Supplier<String> originalBodySupplier) {
-        Object maskedBody = request.getAttribute(attributeName);
-        if (maskedBody != null) {
-            return (String) maskedBody;
-        }
-        return originalBodySupplier.get();
+        log.info("Response: {} {} {}", method, uri, headers);
     }
 
     private String inlineRequestHeaders(HttpServletRequest request) {

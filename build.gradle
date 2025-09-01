@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'ru.pozdeev'
-version = '0.0.7-SNAPSHOT'
+version = '0.0.8-SNAPSHOT'
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -43,8 +43,8 @@ publishing {
             name = "GitHubPackages"
             url = "https://maven.pkg.github.com/Igor-Pozdeev/logging-starter-gradle"
             credentials {
-                username = System.getenv("GITHUB_USERNAME") ?: ""
-                password = System.getenv("GITHUB_TOKEN") ?: ""
+                username = project.findProperty("user") ?: System.getenv("GITHUB_USERNAME")
+                password = project.findProperty("token") ?: System.getenv("GITHUB_TOKEN")
             }
         }
     }

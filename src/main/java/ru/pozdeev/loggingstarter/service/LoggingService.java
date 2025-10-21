@@ -26,7 +26,7 @@ public class LoggingService {
         String requestURI = request.getRequestURI() + formatQueryString(request);
         String headers = inlineRequestHeaders(request);
 
-        log.info("Запрос: {} {} {} {}", RequestDirection.OUT, method, requestURI, headers);
+        log.info("Запрос: {} {} {} {}", RequestDirection.IN, method, requestURI, headers);
     }
     public void logResponse(HttpServletRequest request, HttpServletResponse response, String responseBody) {
         String method = request.getMethod();
@@ -50,7 +50,7 @@ public class LoggingService {
         String headers = inlineHeaders(response.headers());
         int status = response.status();
 
-        log.info("Ответ: {} {} {} {} {} body={}", RequestDirection.IN, method, url, status, headers, responseBody);
+        log.info("Ответ: {} {} {} {} {} body={}", RequestDirection.OUT, method, url, status, headers, responseBody);
     }
 
     private String inlineRequestHeaders(HttpServletRequest request) {

@@ -24,15 +24,16 @@ public class LoggingService {
     public void logRequest(HttpServletRequest request) {
         String method = request.getMethod();
         String requestURI = request.getRequestURI() + formatQueryString(request);
-        String headers = inlineHeaders(request);
+        String headers = inlineRequestHeaders(request);
 
-        log.info("Запрос: {} {} {} {}", RequestDirection.IN, method, requestURI, headers);
+        log.info("Запрос: {} {} {} {}", RequestDirection.OUT, method, requestURI, headers);
     }
     public void logResponse(HttpServletRequest request, HttpServletResponse response, String responseBody) {
         String method = request.getMethod();
         String requestURI = request.getRequestURI() + formatQueryString(request);
+        String headers = inlineResponseHeaders(response);
 
-        log.info("Ответ: {} {} {} {} body={}", RequestDirection.OUT, method, requestURI, response.getStatus(), responseBody);
+        log.info("Ответ: {} {} {} {} {} body={}", RequestDirection.IN, method, requestURI, response.getStatus(), headers, responseBody);
     }
 
     public void logFeignRequest(Request request) {
@@ -41,19 +42,26 @@ public class LoggingService {
         String headers = inlineHeaders(request.headers());
         String body = new String(request.body(), StandardCharsets.UTF_8);
 
-        log.info("Запрос: {} {} {} {} body={}", RequestDirection.IN, method, requestURI, headers, body);
+        log.info("Запрос: {} {} {} {} body={}", RequestDirection.OUT, method, requestURI, headers, body);
     }
     public void logFeignResponse(Response response, String responseBody) {
         String url = response.request().url();
         String method = response.request().httpMethod().name();
+        String headers = inlineHeaders(response.headers());
         int status = response.status();
 
-        log.info("Ответ: {} {} {} {} body={}", RequestDirection.OUT, method, url, status, responseBody);
+        log.info("Ответ: {} {} {} {} {} body={}", RequestDirection.IN, method, url, status, headers, responseBody);
     }
 
-    private String inlineHeaders(HttpServletRequest request) {
+    private String inlineRequestHeaders(HttpServletRequest request) {
         Map<String, Collection<String>> headersMap = Collections.list(request.getHeaderNames()).stream()
                 .collect(Collectors.toMap(it -> it, headerName -> Collections.list(request.getHeaders(headerName))));
+        return inlineHeaders(headersMap);
+    }
+
+    private String inlineResponseHeaders(HttpServletResponse response) {
+        Map<String, Collection<String>> headersMap = response.getHeaderNames().stream()
+                .collect(Collectors.toMap(it -> it, response::getHeaders));
         return inlineHeaders(headersMap);
     }
 

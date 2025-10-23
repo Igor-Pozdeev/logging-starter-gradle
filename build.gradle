@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'ru.pozdeev'
-version = '0.0.7-SNAPSHOT'
+version = '0.0.10-SNAPSHOT'
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -22,6 +22,7 @@ def springVersion = '3.5.3'
 dependencies {
     implementation "org.springframework.boot:spring-boot-starter-web:${springVersion}"
     implementation "org.springframework.boot:spring-boot-starter-aop:${springVersion}"
+    implementation "org.springframework.cloud:spring-cloud-starter-openfeign:4.3.0"
 
 }
 
@@ -43,8 +44,8 @@ publishing {
             name = "GitHubPackages"
             url = "https://maven.pkg.github.com/Igor-Pozdeev/logging-starter-gradle"
             credentials {
-                username = System.getenv("GITHUB_USERNAME") ?: ""
-                password = System.getenv("GITHUB_TOKEN") ?: ""
+                username = project.findProperty("user") ?: System.getenv("GITHUB_USERNAME")
+                password = project.findProperty("token") ?: System.getenv("GITHUB_TOKEN")
             }
         }
     }

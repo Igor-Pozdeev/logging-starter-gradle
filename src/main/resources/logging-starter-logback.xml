@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <springProperty scope="context" name="CONSOLE_ENABLED" source="logging.console.enabled" defaultValue="true"/>
+    <springProperty scope="context" name="CONSOLE_THRESHOLD" source="logging.console.threshold" defaultValue="ALL"/>
+    <springProperty scope="context" name="FILE_ENABLED" source="logging.file.enabled" defaultValue="true"/>
+    <springProperty scope="context" name="FILE_JSON_ENABLED" source="logging.file.json.enabled" defaultValue="false"/>
+    <springProperty scope="context" name="LOG_PATH" source="logging.file.path" defaultValue="logs"/>
+    <springProperty scope="context" name="LOG_NAME" source="logging.file.name" defaultValue="link-shortener.log"/>
+
+    <property name="CONSOLE_LOG_PATTERN"
+              value="%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} [%X{traceId:-}, %X{spanId:-}] %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}"/>
+
+    <property name="FILE_LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} ${LOG_LEVEL_PATTERN:-%5p} ${PID:- } --- [%t] %-40.40logger{39} : [%X{traceId:-}, %X{spanId:-}] %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}"/>
+
+    <if condition='property("CONSOLE_ENABLED").equalsIgnoreCase("true")'>
+        <then>
+            <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+                <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+                    <level>${CONSOLE_THRESHOLD}</level>
+                </filter>
+                <encoder>
+                    <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+                    <charset>utf8</charset>
+                </encoder>
+            </appender>
+        </then>
+    </if>
+
+    <if condition='property("FILE_ENABLED").equalsIgnoreCase("true")'>
+        <then>
+            <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                <file>${LOG_PATH}/${LOG_NAME}</file>
+                <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                    <fileNamePattern>${LOG_PATH}/archived/${LOG_NAME}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+                    <maxFileSize>10MB</maxFileSize>
+                    <maxHistory>7</maxHistory>
+                    <totalSizeCap>100MB</totalSizeCap>
+                </rollingPolicy>
+                <encoder>
+                    <pattern>${FILE_LOG_PATTERN}</pattern>
+                    <charset>utf8</charset>
+                </encoder>
+            </appender>
+        </then>
+    </if>
+
+    <if condition='property("FILE_JSON_ENABLED").equalsIgnoreCase("true")'>
+        <then>
+            <appender name="FILE_JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                <file>${LOG_PATH}/${LOG_NAME}.json</file>
+                <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                    <fileNamePattern>${LOG_PATH}/archived/${LOG_NAME}.json.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+                    <maxFileSize>10MB</maxFileSize>
+                    <maxHistory>7</maxHistory>
+                    <totalSizeCap>100MB</totalSizeCap>
+                </rollingPolicy>
+                <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                    <includeMdc>true</includeMdc>
+                </encoder>
+            </appender>
+        </then>
+    </if>
+
+    <root level="INFO">
+        <if condition='property("CONSOLE_ENABLED").equalsIgnoreCase("true")'>
+            <then>
+                <appender-ref ref="CONSOLE"/>
+            </then>
+        </if>
+        <if condition='property("FILE_ENABLED").equalsIgnoreCase("true")'>
+            <then>
+                <appender-ref ref="FILE"/>
+            </then>
+        </if>
+        <if condition='property("FILE_JSON_ENABLED").equalsIgnoreCase("true")'>
+            <then>
+                <appender-ref ref="FILE_JSON"/>
+            </then>
+        </if>
+    </root>
+
+</configuration>

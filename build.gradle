@@ -20,6 +20,8 @@ repositories {
 def springVersion = '3.5.3'
 
 dependencies {
+    implementation "org.codehaus.janino:janino:3.1.12"
+    implementation "net.logstash.logback:logstash-logback-encoder:8.0"
     implementation "org.springframework.boot:spring-boot-starter-web:${springVersion}"
     implementation "org.springframework.boot:spring-boot-starter-aop:${springVersion}"
     implementation "org.springframework.cloud:spring-cloud-starter-openfeign:4.3.0"
